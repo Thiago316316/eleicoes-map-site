@@ -1,0 +1,1333 @@
+/* Dark theme (14/12/2026): dark grey surfaces, light grey text. Muted text stays above 7:1 contrast on the
+   panels, so the small print is still easy to read. */
+:root {
+  color-scheme: dark;
+  --background: #17181b;
+  --panel: #212226;
+  --panel-raised: #2a2c31;
+  --text: #ecece8;
+  --muted: #b3b4ae;
+  --faint: #8d8e88;
+  --border: #3a3c42;
+  --accent: #6aabf1;
+  --accent-strong: #338ced;
+  --focus: #9dc8f7;
+  /* Controls (buttons, filters, slider): dark yellow, so what can be clicked stands out from the data. */
+  --control: #d4a72c;
+  --control-strong: #e8bd45;
+  --control-dark: #3d3216;
+  --on-control: #1a1505;
+  /* Comparison (compare.js): the first candidate blue, the second orange; the light steps for text. */
+  --first: #338ced;
+  --first-text: #8cc0f5;
+  --second: #e76624;
+  --second-text: #f6a771;
+  /* Labels of the numbers (UI round 6): pale gold, bold, so they stand out from the values and the notes. */
+  --label: #f1d98a;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--background);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* Top bar: title, office filter, round filter. */
+#top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+#office-filter,
+#round-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+button {
+  font: inherit;
+  font-weight: 500;
+  padding: 5px 12px;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  background: var(--control-dark);
+  color: var(--control-strong);
+  cursor: pointer;
+}
+
+button:hover {
+  background: #4d3f1b;
+  border-color: var(--control-strong);
+}
+
+button[aria-pressed="true"] {
+  background: var(--control);
+  border-color: var(--control);
+  color: var(--on-control);
+  font-weight: 700;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--control-strong);
+  outline-offset: 2px;
+}
+
+/* Middle: the side column (search, cards) and the map. */
+#layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* The width is set by the drag handle (resizers.js); this is the size before the script runs. */
+#side {
+  width: 420px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+}
+
+#search label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+#search-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-raised);
+  border: 1px solid var(--control);
+  border-radius: 6px;
+}
+
+#search-input::placeholder {
+  color: var(--faint);
+}
+
+#search-results {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.search-result {
+  border-color: var(--border);
+  background: var(--panel-raised);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 3px;
+  text-align: left;
+}
+
+.search-name {
+  font-weight: 600;
+}
+
+.search-details,
+.search-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* After "Comparar com outro candidato": the search box picks the second candidate, in its colour. */
+#search.choosing-comparison label {
+  color: var(--second-text);
+}
+
+#search.choosing-comparison input {
+  border-color: var(--second);
+  box-shadow: 0 0 0 2px var(--second);
+}
+
+/* The comparison card: two columns, blue (first) and orange (second). */
+.compare-headings,
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+}
+
+.compare-heading {
+  position: relative;
+  padding: 8px 0 0 18px;
+  border-top: 4px solid;
+}
+
+.compare-heading p {
+  margin: 1px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.compare-heading .compare-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.compare-swatch {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.compare-first.compare-heading {
+  border-top-color: var(--first);
+}
+
+.compare-second.compare-heading {
+  border-top-color: var(--second);
+}
+
+.compare-colour-note {
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.compare-first .compare-swatch {
+  background: var(--first);
+}
+
+.compare-second .compare-swatch {
+  background: var(--second);
+}
+
+.compare-first .compare-name,
+.compare-first .compare-number,
+.sum-value.compare-first {
+  color: var(--first-text);
+}
+
+.compare-second .compare-name,
+.compare-second .compare-number,
+.sum-value.compare-second {
+  color: var(--second-text);
+}
+
+.compare-focus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  margin: 12px 0 4px;
+}
+
+.compare-focus-label {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.compare-focus button {
+  padding: 5px 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Above the timeline's sums when comparing. */
+.comparison-key {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.comparison-key-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comparison-key-entry.compare-first {
+  color: var(--first-text);
+}
+
+.comparison-key-entry.compare-second {
+  color: var(--second-text);
+}
+
+.compare-swatch-inline {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.compare-first .compare-swatch-inline {
+  background: var(--first);
+}
+
+.compare-second .compare-swatch-inline {
+  background: var(--second);
+}
+
+.comparison-key-focus {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.compare-focus .compare-focus-first[aria-pressed="true"] {
+  background: var(--first);
+  border-color: var(--first);
+  color: var(--first-on, #ffffff);
+}
+
+.compare-focus .compare-focus-second[aria-pressed="true"] {
+  background: var(--second);
+  border-color: var(--second);
+  color: var(--second-on, #1a0d05);
+}
+
+.compare-row {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.compare-row .compare-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.compare-value {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.compare-number {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-bar {
+  display: block;
+  height: 6px;
+  min-width: 2px;
+  border-radius: 3px;
+}
+
+.compare-first .compare-bar {
+  background: var(--first);
+}
+
+.compare-second .compare-bar {
+  background: var(--second);
+}
+
+/* The "where the votes came from" and "Instagram and ads" tabs of a comparison: one column per candidate. */
+.compare-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.compare-column {
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 4px solid;
+}
+
+.compare-column.compare-first {
+  border-top-color: var(--first);
+}
+
+.compare-column.compare-second {
+  border-top-color: var(--second);
+}
+
+.compare-column-name {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.compare-first .compare-column-name {
+  color: var(--first-text);
+}
+
+.compare-second .compare-column-name {
+  color: var(--second-text);
+}
+
+/* Narrow columns: the bar under its label and value; a definition's value under its label. */
+.compare-column .bar-row {
+  grid-template-columns: 1fr auto;
+  gap: 2px 6px;
+}
+
+.compare-column .bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.compare-column .definition-row {
+  flex-direction: column;
+  gap: 0;
+  margin: 5px 0;
+}
+
+.compare-column .definition-value {
+  text-align: left;
+  font-weight: 600;
+}
+
+.compare-first .bar-fill {
+  background: var(--first);
+}
+
+.compare-second .bar-fill {
+  background: var(--second);
+}
+
+.card {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* The card tabs: a strip on the column's outer edge, buttons stacked, each label on up to two lines. */
+#card-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  width: 150px;
+  padding: 12px 6px;
+  box-sizing: border-box;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+}
+
+.card-tab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The actions under the tabs, set apart by a line and drawn lighter than a tab. */
+#candidate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.strip-action {
+  padding: 7px 6px;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+#compare-start[aria-pressed="true"] {
+  background: var(--second);
+  border-color: var(--second);
+  color: var(--second-on, #1a0d05);
+}
+
+.card-tab {
+  padding: 8px 6px;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.card-tab-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Drag handles (resizers.js): a thin bar that turns yellow under the pointer or the keyboard. */
+.resizer {
+  flex-shrink: 0;
+  background: var(--border);
+  touch-action: none;
+}
+
+.resizer:hover,
+.resizer:focus-visible,
+.resizer:active {
+  background: var(--control);
+  outline: none;
+}
+
+.resizer-vertical {
+  width: 6px;
+  cursor: col-resize;
+}
+
+.resizer-horizontal {
+  position: relative;
+  height: 10px;
+  cursor: row-resize;
+}
+
+/* A small grip in the middle, so the handle reads as something to drag. */
+.resizer-horizontal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 48px;
+  height: 4px;
+  margin-left: -24px;
+  border-radius: 2px;
+  background: var(--faint);
+}
+
+.card-tab[aria-selected="true"] {
+  background: var(--control);
+  border-color: var(--control);
+  color: var(--on-control);
+  font-weight: 700;
+}
+
+.card.card-panel {
+  margin-top: 14px;
+  padding-top: 10px;
+}
+
+.card h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.card h3 {
+  margin: 14px 0 5px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.definition-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* A label with a "?" names a number of its own: gold, like the section titles. */
+.definition-label:has(.explain-button) {
+  color: var(--label);
+}
+
+/* The "?" after a label (explanations.js): a small round button. */
+.explain-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  margin-left: 6px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: 1px;
+}
+
+.explain-button[aria-expanded="true"] {
+  background: var(--control);
+  color: var(--on-control);
+}
+
+/* The explanation, in one box placed next to its "?". */
+#explanation-box {
+  position: fixed;
+  z-index: 1000;
+  width: min(360px, calc(100vw - 16px));
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 55%);
+}
+
+.explanation-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+.explanation-text {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.explanation-close {
+  padding: 3px 12px;
+  font-size: 13px;
+}
+
+.badge-line {
+  display: flex;
+  align-items: center;
+  margin: 2px 0 8px;
+}
+
+.card .badge-line .badge {
+  margin: 0;
+}
+
+.card p {
+  margin: 2px 0;
+}
+
+.card-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card-full-name {
+  font-size: 14px;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.card .card-office {
+  margin: 4px 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--control-strong);
+}
+
+.error {
+  color: #ff8a80;
+}
+
+.card .badge {
+  display: inline-block;
+  margin: 2px 0 8px;
+  padding: 3px 12px;
+  border-radius: 12px;
+  background: var(--panel-raised);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.card .badge-elected {
+  background: #1d4d31;
+  color: #b9f2cc;
+  border: 1px solid #3f9e63;
+}
+
+.card .badge-not-elected {
+  background: #4f2323;
+  color: #ffc9c4;
+  border: 1px solid #b4524a;
+}
+
+.definition-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 3px 0;
+}
+
+.definition-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 96px 1fr 52px;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+}
+
+.bar {
+  height: 8px;
+  background: var(--panel-raised);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent-strong);
+  border-radius: 4px;
+}
+
+.bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.relations {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.relations li {
+  margin: 3px 0;
+}
+
+#map-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+}
+
+#map-legend,
+#map-details {
+  position: absolute;
+  left: 12px;
+  width: 250px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+  font-size: 13px;
+}
+
+#map-legend {
+  top: 12px;
+}
+
+#map-details {
+  bottom: 12px;
+}
+
+.legend-title,
+.details-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.legend-subtitle,
+.details-muted {
+  margin: 2px 0 6px;
+  color: var(--muted);
+}
+
+.legend-subtitle {
+  font-weight: 600;
+  color: var(--label);
+}
+
+#map-details p {
+  margin: 2px 0;
+}
+
+.party-swatch {
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+.legend-note {
+  margin: 0 0 4px 18px;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.legend-row {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  margin: 2px 0;
+}
+
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.legend-bar {
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+/* MapLibre's own controls, in the dark theme. */
+.maplibregl-ctrl-group {
+  background: var(--panel-raised);
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+
+.maplibregl-ctrl button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: rgb(23 24 27 / 80%);
+  color: var(--muted);
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--muted);
+}
+
+/* Bottom: the timeline. Its height is set by the drag handle above it (resizers.js). */
+#timeline-area {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 40vh;
+}
+
+#timeline {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 16px 12px;
+  background: var(--panel);
+}
+
+#timeline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+#timeline-controls label {
+  font-size: 17px;
+  font-weight: 600;
+  min-width: 150px;
+}
+
+#timeline-day-label {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--on-control);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+select {
+  font: inherit;
+  font-weight: 500;
+  padding: 5px 8px;
+  color: var(--control-strong);
+  background: var(--control-dark);
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+select:hover {
+  border-color: var(--control-strong);
+}
+
+option {
+  color: var(--text);
+  background: var(--panel);
+}
+
+#timeline-track {
+  position: relative;
+  height: 38px;
+  margin: 10px 8px 0;
+}
+
+.period {
+  position: absolute;
+  top: 0;
+  height: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  border-left: 1px solid var(--faint);
+  padding-left: 4px;
+  box-sizing: border-box;
+}
+
+.period-campaign_round_1,
+.period-between_rounds {
+  background: var(--panel-raised);
+}
+
+.mention-bar {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  max-height: 20px;
+  background: var(--faint);
+}
+
+#timeline-day {
+  width: 100%;
+  margin: 4px 0 10px;
+  accent-color: var(--control);
+  cursor: pointer;
+}
+
+#timeline-sums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sum {
+  display: flex;
+  flex-direction: column;
+}
+
+.sum-value {
+  font-size: 22px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Comparing: the two values stacked, each in its candidate's colour. */
+.sum-compared .sum-value {
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.sum-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+#timeline-ranked {
+  margin: 12px 0 0;
+  padding-left: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px 28px;
+}
+
+.ranked-item::marker {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ranked-item p {
+  margin: 2px 0;
+}
+
+.item-heading {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.item-counts {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.count-values {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.count-note {
+  display: block;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.item-text {
+  font-size: 14px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.item-link-block {
+  margin: 4px 0;
+}
+
+.item-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.item-link-warning {
+  display: block;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+#timeline-more {
+  display: block;
+  margin: 12px 0 4px 24px;
+}
+
+#timeline > .card-note {
+  margin: 10px 0 0;
+}
+
+#footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 5px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 760px) {
+  #layout {
+    flex-direction: column;
+  }
+
+  /* Small screens: everything stacked; the column takes the full width, whatever was dragged. */
+  #side {
+    width: auto !important;
+    max-height: 45vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #side-resizer {
+    display: none;
+  }
+
+  #card-tabs,
+  #candidate-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  #candidate-actions {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  #card-tabs {
+    width: auto;
+    padding: 6px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-tab-list {
+    flex-direction: row;
+  }
+
+  .card-tab {
+    padding: 6px 10px;
+  }
+
+  #map-area {
+    min-height: 50vh;
+  }
+}
+
+/* "Fontes e links" (sources.js): the button at the top left, and its window. */
+#sources-open {
+  font-weight: 700;
+}
+
+#sources-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0 20px 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 60%);
+}
+
+#sources-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.sources-heading {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.sources-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#sources-dialog h3 {
+  margin: 18px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.download-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.download-button {
+  text-align: left;
+  padding: 8px 12px;
+}
+
+.source-block {
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: var(--panel-raised);
+  border-radius: 8px;
+}
+
+.source-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.source-used {
+  margin: 0 0 6px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.source-block .item-link-block {
+  margin: 4px 0;
+}
+
+.source-block > .item-link-warning {
+  margin-bottom: 6px;
+  color: var(--label);
+}
+
+/* "Ver gráficos" (step 13e): a wide window, like "Fontes e links"; the charts are drawn by ECharts (charts.js). */
+#charts-dialog {
+  width: min(1180px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0 20px 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 60%);
+}
+
+#charts-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+/* Above the charts' canvases while they scroll under it. */
+#charts-dialog .sources-heading {
+  z-index: 2;
+}
+
+.charts-candidate {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.chart-block {
+  margin: 14px 0;
+  padding: 10px 12px 12px;
+  background: var(--panel-raised);
+  border-radius: 8px;
+}
+
+.chart-block h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.chart-row {
+  display: flex;
+  gap: 16px;
+}
+
+.chart-area {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 420px;
+}
+
+.chart-network .chart-area {
+  height: 720px;
+}
+
+.chart-block details {
+  margin-top: 8px;
+}
+
+.chart-block summary {
+  cursor: pointer;
+  color: var(--control-strong);
+}
+
+.chart-numbers {
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.chart-numbers th,
+.chart-numbers td {
+  padding: 3px 10px 3px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.chart-numbers th {
+  color: var(--label);
+}
+
+/* "Sobre os dados" (sobre.html): a page of plain text, in the site's colours. */
+#about-link {
+  color: var(--control-strong);
+  font-weight: 700;
+}
+
+#collection-notice {
+  margin: 0;
+  padding: 5px 14px;
+  font-size: 13px;
+  color: var(--label);
+  background: var(--control-dark);
+  border-bottom: 1px solid var(--border);
+}
+
+#collection-notice a {
+  color: var(--control-strong);
+}
+
+#footer a {
+  color: var(--control-strong);
+}
+
+.about-page {
+  overflow: auto;
+}
+
+.about-back {
+  color: var(--control-strong);
+  font-weight: 700;
+}
+
+.about-text {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 20px 48px;
+  line-height: 1.55;
+}
+
+.about-text h2 {
+  font-size: 24px;
+}
+
+.about-text h3 {
+  margin: 26px 0 6px;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.about-text li {
+  margin: 6px 0;
+}
